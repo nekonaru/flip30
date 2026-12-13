@@ -13,6 +13,10 @@ local DEFAULTS = {
   best_score = 0,
   unlocked_skins = 1,
   unlocked_rules = 8,
+  campaign_progress = 1,
+  skin = 1,
+  accent = 1,
+  preset = 1,
 }
 
 function progression.new()

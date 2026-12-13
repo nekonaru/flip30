@@ -587,8 +587,8 @@ function ui.drawModeSelect(modes, selection)
   love.graphics.printf("PANAH pilih   ·   ENTER mulai   ·   ESC kembali", px, py + h - 42, w, "center")
 end
 
-local SETTING_KEYS = { "music_volume", "sfx_volume", "shake", "flash", "colorblind", "reduced_motion" }
-local SETTING_NAMES = { "VOLUME MUSIK", "VOLUME SFX", "GETAR", "KILAT", "BUTA WARNA", "GERAK MINIMAL" }
+local SETTING_KEYS = { "music_volume", "sfx_volume", "shake", "flash", "colorblind", "reduced_motion", "ui_scale" }
+local SETTING_NAMES = { "VOLUME MUSIK", "VOLUME SFX", "GETAR", "KILAT", "BUTA WARNA", "GERAK MINIMAL", "UKURAN UI" }
 
 function ui.drawSettings(values, selection)
   local px, py, w, h = overlay_panel("PENGATURAN", 620, 440)
@@ -877,5 +877,15 @@ function ui.drawShare(card, font)
 end
 
 ui.FONTS = FONTS
+
+local FONT_BASE = { small = 13, body = 19, big = 40, huge = 64 }
+
+function ui.setFontScale(scale)
+  scale = math.max(0.6, math.min(1.8, scale or 1))
+  ui.font_scale = scale
+  for name, size in pairs(FONT_BASE) do
+    FONTS[name] = love.graphics.newFont(math.floor(size * scale))
+  end
+end
 
 return ui

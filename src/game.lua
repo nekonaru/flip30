@@ -116,7 +116,7 @@ local COLOR_ORANGE = theme.orange
 function game.load()
   ui.load()
   music.load()
-  ui.version = "4.2.0"
+  ui.version = "4.3.0"
   mixer.ensure(game.settings)
   game.highscore = storage.load()
   game.best_combo_ever = storage.loadBestCombo()
@@ -129,8 +129,10 @@ function game.load()
   end
   game.profile = game.profiles[game.profile_slot]
   game.board = leaderboard.load()
-  game.campaign_progress = math.max(1, game.profile.level or 1)
-  game.chapter = math.min(campaign.count(), game.campaign_progress)
+  game.campaign_progress = math.max(1, math.min(campaign.count(), game.profile.campaign_progress or 1))
+  game.chapter = game.campaign_progress
+  game.skin = math.max(1, math.min(8, game.profile.skin or 1))
+  game.input_map = inputmap.load()
   if (game.profile.total_runs or 0) == 0 then
     game.onboarding = 1
   end
@@ -162,6 +164,7 @@ function game.load()
   recap.begin(game.recap)
   rulemanager.resetToDefaults(game.ctx)
   spawner.reset()
+  game.applyProfileCosmetics()
   game.apply_settings()
 end
 
@@ -179,6 +182,30 @@ function game.apply_settings()
     theme.green = { 0.239, 0.859, 0.541 }
     theme.red = { 1.000, 0.302, 0.361 }
   end
+  if ui.setFontScale then
+    ui.setFontScale(game.settings.ui_scale or 1)
+  end
+end
+
+function game.applyProfileCosmetics()
+  local accent, preset = theme_editor.apply(game.profile.accent, game.profile.preset)
+  if accent then
+    theme.cyan = accent.color
+  end
+  theme_editor.state.preset = preset
+  game.skin = math.max(1, math.min(8, game.profile.skin or 1))
+  local skin = cosmetics.get(game.skin)
+  local color_names = {
+    yellow = { 1.000, 0.824, 0.247 },
+    cyan = { 0.122, 0.780, 0.937 },
+    red = { 1.000, 0.302, 0.361 },
+    green = { 0.239, 0.859, 0.541 },
+    pink = { 1.000, 0.243, 0.541 },
+    orange = { 1.000, 0.576, 0.169 },
+    text = { 0.925, 0.935, 0.960 },
+    gold = { 1.000, 0.720, 0.180 },
+  }
+  player.skin_color = color_names[skin.color] or theme.yellow
 end
 
 function game.export_profile()
@@ -369,7 +396,7 @@ function game.gameOver()
     if campaign.complete(ch, game.score, game.run_time, game.bosses_defeated) then
       game.campaign_progress = math.min(campaign.count(), game.chapter + 1)
       game.chapter = game.campaign_progress
-      game.profile.level = math.max(game.profile.level or 1, game.chapter)
+      game.profile.campaign_progress = game.campaign_progress
       progression.save(game.profile_slot, game.profile)
       ui.addPopup(400, 220, "BAB SELESAI", theme.yellow)
     end
@@ -538,12 +565,9 @@ function game.update(dt)
       game.score = game.score + world.score_per_sec * dt
     end
 
-    local left = love.keyboard.isDown(game.input_map.left, "left")
-      or (gamepad.read().left or false)
-      or game.touch_input.left
-    local right = love.keyboard.isDown(game.input_map.right, "right")
-      or (gamepad.read().right or false)
-      or game.touch_input.right
+    local pad = gamepad.read()
+    local left = love.keyboard.isDown(game.input_map.left, "left") or (pad.left or false) or game.touch_input.left
+    local right = love.keyboard.isDown(game.input_map.right, "right") or (pad.right or false) or game.touch_input.right
     player.update(sim_dt, left, right, world.speed_mul, world.wrap)
     local dash_mul = game.ab.dash_cd > abilities.DASH_CD - 0.15 and 3 or 1
     if dash_mul > 1 then
@@ -675,6 +699,7 @@ function game.keypressed(key)
       ui.screen = nil
     elseif key ~= "return" then
       inputmap.bind(game.input_map, inputmap.actions[game.remap_action], key)
+      inputmap.save(game.input_map)
       game.remap_action = math.min(#inputmap.actions, game.remap_action + 1)
     end
     return
@@ -709,6 +734,9 @@ function game.keypressed(key)
     elseif key == "return" then
       local accent = theme_editor.current()
       theme.cyan = accent.color
+      game.profile.accent = theme_editor.state.accent
+      game.profile.preset = theme_editor.state.preset
+      progression.save(game.profile_slot, game.profile)
       sfx.play("record")
     elseif key == "escape" then
       ui.screen = nil
@@ -721,7 +749,29 @@ function game.keypressed(key)
     elseif key == "down" then
       ui.selection = math.min(#game.mod_list, ui.selection + 1)
     elseif key == "return" then
-      modmanager_v2.toggle(game.mod_list, ui.selection)
+      local item = modmanager_v2.toggle(game.mod_list, ui.selection)
+      if item and item.rule then
+        if item.enabled then
+          local found = false
+          for _, r in ipairs(rulemanager.rules) do
+            if r == item.rule then
+              found = true
+              break
+            end
+          end
+          if not found then
+            table.insert(rulemanager.rules, item.rule)
+          end
+        else
+          for i = #rulemanager.rules, 1, -1 do
+            if rulemanager.rules[i] == item.rule then
+              table.remove(rulemanager.rules, i)
+              break
+            end
+          end
+        end
+        game.codex_entries = codex.build(rulemanager)
+      end
     elseif key == "escape" then
       ui.screen = nil
     end
@@ -795,7 +845,9 @@ function game.keypressed(key)
         local k = ui.setting_key(ui.selection)
         local step = (k == "colorblind" or k == "reduced_motion") and 1 or 0.1
         local delta = key == "right" and step or -step
-        game.settings[k] = math.max(0, math.min(k == "colorblind" and 1 or 1, (game.settings[k] or 0) + delta))
+        local maxv = k == "ui_scale" and 1.8 or 1
+        local minv = k == "ui_scale" and 0.6 or 0
+        game.settings[k] = math.max(minv, math.min(maxv, (game.settings[k] or 0) + delta))
         game.apply_settings()
       end
     elseif ui.screen == "codex" then
@@ -826,6 +878,9 @@ function game.keypressed(key)
         ui.selection = math.min(#cosmetics.list, ui.selection + 1)
       elseif key == "return" and cosmetics.unlocked(game.profile.level or 1, ui.selection) then
         game.skin = ui.selection
+        game.profile.skin = ui.selection
+        progression.save(game.profile_slot, game.profile)
+        game.applyProfileCosmetics()
         sfx.play("record")
       end
     elseif ui.screen == "multiplayer" then
