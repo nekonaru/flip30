@@ -320,7 +320,9 @@ local function mmss(seconds)
   return string.format("%02d:%02d", m, s)
 end
 
-function ui.drawHUD(score, lives, rule_name, timer, duration, elapsed, double_rules, combo_multi, muted)
+function ui.drawHUD(score, lives, rule_name, timer, duration, elapsed, double_rules, combo_multi, muted, preset)
+  local compact = preset == "COMPACT"
+  local minimal = preset == "MINIMAL"
   -- Top gradient rule timer strip
   local fraction = duration and duration > 0 and math.max(0, math.min(1, timer / duration)) or 1
   love.graphics.setColor(0.05, 0.06, 0.10, 1)
@@ -329,13 +331,13 @@ function ui.drawHUD(score, lives, rule_name, timer, duration, elapsed, double_ru
   love.graphics.rectangle("fill", 0, 0, 800 * fraction, 6)
 
   -- Score chip, top-left
-  draw_chip(12, 12, 158, 78)
+  draw_chip(12, 12, 158, compact and 58 or 78)
   love.graphics.setFont(FONTS.small)
   love.graphics.setColor(theme.text_mute[1], theme.text_mute[2], theme.text_mute[3], 1)
   love.graphics.print("SKOR", 24, 16)
-  love.graphics.setFont(FONTS.big)
+  love.graphics.setFont(compact and FONTS.body or FONTS.big)
   love.graphics.setColor(theme.text[1], theme.text[2], theme.text[3], 1)
-  love.graphics.print(tostring(score), 22, 33)
+  love.graphics.print(tostring(score), 22, compact and 26 or 33)
 
   -- Lives chip, under the score
   draw_chip(12, 98, 158, 40)
@@ -347,8 +349,8 @@ function ui.drawHUD(score, lives, rule_name, timer, duration, elapsed, double_ru
     end
   end
 
-  -- Combo chip, below the hearts, only when the streak pays off
-  if (combo_multi or 1) > 1 then
+  -- Combo chip, below the hearts, only when the streak pays off (hidden in MINIMAL)
+  if (combo_multi or 1) > 1 and not minimal then
     draw_chip(12, 146, 158, 32)
     love.graphics.setFont(FONTS.small)
     love.graphics.setColor(theme.orange[1], theme.orange[2], theme.orange[3], 1)

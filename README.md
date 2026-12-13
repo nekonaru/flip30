@@ -103,7 +103,7 @@
 
 | Feature | Description |
 | --- | --- |
-| **Headless tests** | 425 assertions run under LuaJIT in CI |
+| **Headless tests** | 430 assertions run under LuaJIT in CI |
 | **Formatted code** | StyLua enforced locally and in CI |
 | **Artwork mode** | Deterministic `--screenshot` captures used for this README |
 | **Debug overlay** | `love . --debug` shows FPS, objects, canvas switches; press I to toggle |
@@ -351,7 +351,7 @@ stylua --check .
 
 | Check | Requirement |
 | --- | --- |
-| `luajit tests/headless_tests.lua` | All 425 assertions pass |
+| `luajit tests/headless_tests.lua` | All 430 assertions pass |
 | `stylua --check .` | No output (no diffs) |
 
 Formatting is configured in `stylua.toml`.

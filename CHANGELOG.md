@@ -2,6 +2,24 @@
 
 Changes to Flip30 are documented here. English is the source; Indonesian ([CHANGELOG.id.md](CHANGELOG.id.md)) is a faithful translation kept in sync.
 
+## v4.4.0
+
+Probability guarantees, working mode multipliers, and a ghost that actually follows you.
+
+### New features
+
+- **HUD presets take effect.** COMPACT tightens the score chip, MINIMAL hides the combo chip.
+- **Ghost replay.** Recording a run keeps player positions; the next run with the same seed draws your previous self as a translucent ghost.
+
+### Bug fixes
+
+- **Food can no longer starve.** Spawn probabilities are clamped so food always remains reachable, even with HUJAN EMAS and HUJAN MUSUH combined.
+- **Mode score multipliers work.** Blitz x1.5, Marathon x1.2, Zen x0.5, Chaos x2 and Boss Rush x1.5 now actually scale points.
+- **Campaign rules no longer pile up.** Chapter force rules apply the matching bundled rule instead of inserting a duplicate every run.
+- **Daily runs are reproducible.** Rule selection now uses the shared seeded RNG like everything else.
+- **Music pitch for two rules.** Pitches compose across both active rules instead of falling back to x1.
+- **Colorblind palette applies.** Theme colours mutate in place, so the spawner follows the setting too.
+
 ## v4.3.0
 
 Polish pass: preferences that finally stick, a mod manager that works, and a CI build check.

@@ -116,7 +116,7 @@ local COLOR_ORANGE = theme.orange
 function game.load()
   ui.load()
   music.load()
-  ui.version = "4.3.0"
+  ui.version = "4.4.0"
   mixer.ensure(game.settings)
   game.highscore = storage.load()
   game.best_combo_ever = storage.loadBestCombo()
@@ -176,11 +176,11 @@ function game.apply_settings()
     music._src:setVolume(mixer.music_volume(game.settings))
   end
   if (game.settings.colorblind or 0) > 0 then
-    theme.green = { 0.20, 0.55, 1.00 }
-    theme.red = { 1.00, 0.72, 0.10 }
+    theme.green[1], theme.green[2], theme.green[3] = 0.20, 0.55, 1.00
+    theme.red[1], theme.red[2], theme.red[3] = 1.00, 0.72, 0.10
   else
-    theme.green = { 0.239, 0.859, 0.541 }
-    theme.red = { 1.000, 0.302, 0.361 }
+    theme.green[1], theme.green[2], theme.green[3] = 0.239, 0.859, 0.541
+    theme.red[1], theme.red[2], theme.red[3] = 1.000, 0.302, 0.361
   end
   if ui.setFontScale then
     ui.setFontScale(game.settings.ui_scale or 1)
@@ -258,21 +258,27 @@ function game.startRun(mode_id)
         score_mul = 1,
         color = "yellow",
       }
-      if ch.force then
-        table.insert(rulemanager.rules, {
-          name = ch.force,
-          tags = { "story" },
-          hint = "Aturan cerita",
-          apply = function() end,
-          revert = function() end,
-        })
-      end
     end
     game.mode = mode
     spawner.configure(mode)
     rulemanager.resetToDefaults(game.ctx)
-    rulemanager.max_active = mode.start_rules > 1 and 3 or 1
+    rulemanager.max_active = math.max(1, math.min(3, mode.start_rules or 1))
     rulemanager.draft = mode.id == "chaos"
+    if mode_id == "campaign" then
+      local ch = campaign.get(game.chapter)
+      if ch.force then
+        for _, rule in ipairs(rulemanager.rules) do
+          if rule.name == ch.force then
+            local ok = pcall(rule.apply, game.ctx)
+            if ok then
+              rulemanager.active = { rule }
+              rulemanager.last_name = rule.name
+            end
+            break
+          end
+        end
+      end
+    end
     if mode.id == "daily" then
       rng.set_seed(daily.seed())
     elseif mode.id == "chaos" then
@@ -466,7 +472,7 @@ local function handle_enemy(hit)
     ui.addPopup(hit.x, hit.y, "SHIELD!", theme.cyan)
     sfx.play("catch", 1.2)
   elseif world.enemy_gives_points then
-    local points = type.score * (world.score_mul or 1)
+    local points = type.score * (world.score_mul or 1) * (game.mode.score_mul or 1)
     game.score = game.score + points
     player.impact = 0.8
     ui.addPopup(hit.x, hit.y, "+" .. points, COLOR_ORANGE)
@@ -573,7 +579,7 @@ function game.update(dt)
     if dash_mul > 1 then
       player.x = math.max(0, math.min(800 - player.w, player.x + (right and 1 or -1) * 400 * sim_dt * 2))
     end
-    replay.record(game.rec, (left and 1 or 0) + (right and 2 or 0))
+    replay.record(game.rec, (left and 1 or 0) + (right and 2 or 0), player.x)
 
     local events = spawner.update(sim_dt)
     for _, ev in ipairs(events) do
@@ -592,7 +598,7 @@ function game.update(dt)
         game.combo = game.combo + 1
         local mult = world.comboMultiplier(game.combo)
         local base = (is_gold and 50 or 10) * (game.effects.double > 0 and 2 or 1)
-        local points = base * mult * world.score_mul
+        local points = base * mult * world.score_mul * (game.mode.score_mul or 1)
         game.score = game.score + points
         game.food_count = game.food_count + 1
         if is_gold then
@@ -1095,9 +1101,10 @@ function game.draw()
   else
     spawner.draw()
     player.draw()
-    if game.rec.ghost and game.rec.ghost.visible then
+    local ghost_x = replay.ghost_x(game.rec)
+    if ghost_x ~= nil then
       love.graphics.setColor(theme.cyan[1], theme.cyan[2], theme.cyan[3], 0.35)
-      love.graphics.rectangle("fill", game.rec.ghost.x, game.rec.ghost.y, 40, 40, 6, 6)
+      love.graphics.rectangle("fill", ghost_x, player.y, player.w, player.h, 6, 6)
       love.graphics.setColor(1, 1, 1, 1)
     end
     particles.draw()
@@ -1119,7 +1126,8 @@ function game.draw()
       game.run_time,
       world.elapsed >= 120,
       world.comboMultiplier(game.combo),
-      game.muted
+      game.muted,
+      theme_editor.presets[theme_editor.state.preset]
     )
 
     if game.mode.id == "campaign" then

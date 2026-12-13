@@ -7,6 +7,8 @@
 -- apply(). resetToDefaults() performs a full wipe for new runs and is called
 -- on game over / restart.
 
+local rng = require("src.rng")
+
 local rulemanager = {}
 
 rulemanager.rules = {}
@@ -158,7 +160,7 @@ local function shuffled_candidates()
     end
   end
   for i = #candidates, 2, -1 do
-    local j = math.random(i)
+    local j = rng.random(i)
     candidates[i], candidates[j] = candidates[j], candidates[i]
   end
   return candidates

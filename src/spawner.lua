@@ -17,7 +17,6 @@ spawner.PICKUP = "pickup"
 
 local OBJECT_SIZE = 22
 local GOLD_CHANCE = 0.07
-local FOOD_CHANCE = 0.60
 local PICKUP_CHANCE = 0.05
 
 local TIME = 0
@@ -56,11 +55,16 @@ local function spawn_one()
     end
     return
   end
-  local gold_chance = GOLD_CHANCE * (world.gold_mul or 1)
-  local enemy_chance = (mode.enemy_chance or 0.4) * (world.enemy_chance_mul or 1)
-  if roll < gold_chance then
+  local gold_chance = math.min(GOLD_CHANCE * (world.gold_mul or 1), 0.5)
+  local enemy_chance = math.min((mode.enemy_chance or 0.4) * (world.enemy_chance_mul or 1), 0.85)
+  -- food must always remain reachable, even with HUJAN EMAS and HUJAN MUSUH
+  if gold_chance + enemy_chance > 0.9 then
+    enemy_chance = math.max(0, 0.9 - gold_chance)
+  end
+  local kind_roll = rng.random()
+  if kind_roll < gold_chance then
     kind = spawner.GOLD
-  elseif roll < gold_chance + enemy_chance then
+  elseif kind_roll < gold_chance + enemy_chance then
     local variant = enemies.pick(world.elapsed, 1, rng)
     table.insert(spawner.objects, {
       kind = spawner.ENEMY,
@@ -73,8 +77,6 @@ local function spawn_one()
       spin = (rng.random() < 0.5 and -1 or 1) * (0.8 + rng.random() * 0.6),
     })
     return
-  elseif roll < gold_chance + enemy_chance + FOOD_CHANCE * (1 - enemy_chance) then
-    kind = spawner.FOOD
   else
     kind = spawner.FOOD
   end
@@ -176,19 +178,15 @@ function spawner.split(obj)
   return out
 end
 
-local COLOR_FOOD = theme.green
-local COLOR_ENEMY = theme.red
-local COLOR_GOLD = theme.yellow
-
 local function paint_for(kind)
   if kind == spawner.GOLD or kind == spawner.PICKUP then
-    return COLOR_GOLD
+    return theme.yellow
   end
   local show_food = kind == spawner.FOOD
   if world.swap_colors then
     show_food = not show_food
   end
-  return show_food and COLOR_FOOD or COLOR_ENEMY
+  return show_food and theme.green or theme.red
 end
 
 local function draw_glow(obj, color, alpha_mul)

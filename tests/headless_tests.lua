@@ -146,6 +146,28 @@ table.insert(spawner.objects, { kind = spawner.ENEMY, x = 10, y = 10, size = 22 
 hits = spawner.collectHits({ x = 380, y = 520, w = 40, h = 40 })
 check(#hits == 0 and #spawner.objects == 1, "collectHits ignores distant objects")
 
+-- food must stay reachable even when gold and enemy chances are maxed out
+local spawn_rng = require("src.rng")
+spawn_rng.set_seed(7)
+world.reset()
+world.gold_mul = 4
+world.enemy_chance_mul = 1.8
+spawner.configure({ enemy_chance = 0.55, spawn_mul = 1 })
+spawner.reset()
+local kind_counts = { food = 0, gold = 0, enemy = 0, pickup = 0 }
+for _ = 1, 400 do
+  spawner.update(0.8)
+  for _, obj in ipairs(spawner.objects) do
+    kind_counts[obj.kind] = (kind_counts[obj.kind] or 0) + 1
+  end
+  spawner.objects = {}
+end
+check(kind_counts.food > 0, "food still spawns at max gold and enemy chances")
+check(kind_counts.gold > 0, "gold spawns at max gold chance")
+world.reset()
+spawner.configure(require("src.modes").get("classic"))
+spawner.reset()
+
 -- ---------------------------------------------------------- rulemanager
 local function snapshot()
   return {
@@ -329,8 +351,13 @@ check(shop.get("heal").cost == 20, "shop item cost")
 local replay = require("src.replay")
 local rec = replay.new()
 replay.begin(rec, 99, "classic")
-replay.record(rec, 3)
+replay.record(rec, 3, 123)
 check(rec.frames[1] == 3 and rec.seed == 99, "replay records")
+check(rec.positions[1] == 123, "replay records positions")
+replay.begin(rec, 99, "classic")
+check(rec.ghost_positions and rec.ghost_positions[1] == 123, "same seed keeps ghost")
+replay.begin(rec, 100, "classic")
+check(rec.ghost_positions == nil, "new seed clears ghost")
 
 local boss_mod = require("src.boss")
 local bs = boss_mod.new()

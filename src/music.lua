@@ -85,13 +85,18 @@ local function pitch_for(ctx)
     return 1
   end
   local pitch = 1
-  if ctx and ctx.rulemanager and ctx.rulemanager.activeName then
-    local name = ctx.rulemanager.activeName()
-    if name and pitches[name] then
-      pitch = pitch * pitches[name]
+  if ctx and ctx.rulemanager then
+    local rm = ctx.rulemanager
+    if type(rm.active) == "table" and #rm.active > 0 then
+      for _, rule in ipairs(rm.active) do
+        pitch = pitch * (pitches[rule.name] or 1)
+      end
+    elseif rm.activeName then
+      local name = rm.activeName()
+      pitch = pitches[name] or 1
     end
   end
-  return pitch
+  return math.max(0.5, math.min(1.8, pitch))
 end
 
 function music.play(ctx)
