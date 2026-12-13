@@ -2,6 +2,23 @@
 
 Changes to Flip30 are documented here. English is the source; Indonesian ([CHANGELOG.id.md](CHANGELOG.id.md)) is a faithful translation kept in sync.
 
+## v4.3.0
+
+Polish pass: preferences that finally stick, a mod manager that works, and a CI build check.
+
+### New features
+
+- **Persisted preferences.** Accent colour, HUD preset, player skin, campaign progress and key bindings are now saved in your profile and restored on launch. UI scale is adjustable in settings.
+- **Working mod manager.** Disabling a mod removes its rule from the pool; re-enabling puts it back.
+- **CI build check.** CI builds the `.love` archive on every run and verifies its contents.
+
+### Bug fixes
+
+- **Mute from the menu** now also mutes music.
+- **Gamepad polling** runs once per frame instead of twice.
+- **Photo mode** writes into the save directory, so it works in the fused Windows build.
+- **Transition stacking.** Rapid starts no longer queue multiple screen wipes.
+
 ## v4.2.0
 
 Input flexibility and save safety complete the v4 roadmap.

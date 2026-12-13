@@ -39,3 +39,22 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           version: latest
           args: --check .
+
+  build:
+    name: Build check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install zip
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zip luajit
+
+      - name: Build the .love archive
+        run: |
+          sh scripts/build.sh 0.0.0-ci
+          test -f dist/flip30-0.0.0-ci.love
+          unzip -l dist/flip30-0.0.0-ci.love | grep -q "main.lua"
+          unzip -l dist/flip30-0.0.0-ci.love | grep -q "src/game.lua"

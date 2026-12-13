@@ -16,6 +16,14 @@ theme_editor.presets = { "CLASSIC", "COMPACT", "MINIMAL" }
 
 theme_editor.state = { accent = 1, preset = 1 }
 
+function theme_editor.apply(accent_index, preset_index)
+  local accent = theme_editor.accents[math.max(1, math.min(#theme_editor.accents, accent_index or 1))]
+  local preset = math.max(1, math.min(#theme_editor.presets, preset_index or 1))
+  theme_editor.state.accent = math.max(1, math.min(#theme_editor.accents, accent_index or 1))
+  theme_editor.state.preset = preset
+  return accent, preset
+end
+
 function theme_editor.current()
   return theme_editor.accents[theme_editor.state.accent], theme_editor.presets[theme_editor.state.preset]
 end

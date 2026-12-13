@@ -35,10 +35,19 @@ function photomode.capture(game_state)
   love.graphics.captureScreenshot(function(imagedata)
     local ok, png = pcall(imagedata.encode, imagedata, "png")
     if ok and png then
-      local file = io.open(name, "wb")
-      if file then
-        file:write(png:getString())
-        file:close()
+      local written = false
+      if love and love.filesystem then
+        written = pcall(love.filesystem.write, name, png:getString())
+      end
+      if not written then
+        local file = io.open(name, "wb")
+        if file then
+          file:write(png:getString())
+          file:close()
+          written = true
+        end
+      end
+      if written then
         print("[photomode] wrote " .. name)
       end
     end

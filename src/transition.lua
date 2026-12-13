@@ -10,6 +10,9 @@ transition.duration = 0.32
 transition.action = nil
 
 function transition.start(action, duration)
+  if transition.active then
+    return false
+  end
   transition.active = true
   transition.phase = "out"
   transition.t = 0

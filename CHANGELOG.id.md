@@ -2,6 +2,23 @@
 
 Perubahan Flip30 didokumentasikan di sini. Bahasa Inggris adalah sumbernya; Bahasa Indonesia (file ini) adalah terjemahan yang selalu selaras.
 
+## v4.3.0
+
+Pass penyempurnaan: preferensi yang benar-benar tersimpan, mod manager yang berfungsi, dan pengecekan build di CI.
+
+### Fitur baru
+
+- **Preferensi tersimpan.** Warna aksen, preset HUD, skin player, progres kampanye, dan remap tombol sekarang disimpan di profil dan dipulihkan saat dibuka. Ukuran UI bisa diatur di pengaturan.
+- **Mod manager berfungsi.** Menonaktifkan mod menghapus aturannya dari pool; mengaktifkan mengembalikannya.
+- **Cek build CI.** CI membangun arsip `.love` pada setiap run dan memverifikasi isinya.
+
+### Perbaikan bug
+
+- **Mute dari menu** sekarang juga membisukan musik.
+- **Polling gamepad** berjalan sekali per frame, bukan dua kali.
+- **Foto mode** menulis ke save directory, sehingga berfungsi di build Windows fused.
+- **Transisi bertumpuk.** Start beruntun tidak lagi menumpuk wipe layar.
+
 ## v4.2.0
 
 Input fleksibel dan keamanan save melengkapi roadmap v4.

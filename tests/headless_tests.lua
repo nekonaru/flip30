@@ -467,6 +467,23 @@ check(touch.read(700, 500).right == true, "touch right")
 local saveutil = require("src.saveutil")
 check(#saveutil.list_files() >= 10, "save file list")
 
+local ser = inputmap.serialize(keymap)
+local restored = inputmap.parse(ser)
+check(restored.left == "j" and restored.right == "d", "inputmap roundtrip")
+check(inputmap.parse(nil).left == "a", "inputmap parse nil")
+check(inputmap.parse("left=q\nbogus=x").left == "q", "inputmap parse partial")
+
+local parsed_profile = progression.parse("campaign_progress=4\nskin=3\naccent=2\npreset=2")
+check(
+  parsed_profile.campaign_progress == 4
+    and parsed_profile.skin == 3
+    and parsed_profile.accent == 2
+    and parsed_profile.preset == 2,
+  "profile polish fields parse"
+)
+local saved_profile = progression.serialize(parsed_profile)
+check(saved_profile:find("campaign_progress=4") ~= nil, "profile polish fields serialize")
+
 -- swap cycle: reset state and flip 40 times, must never crash or stick
 rulemanager.rules = {}
 for _, rule in ipairs(bundled_rules) do

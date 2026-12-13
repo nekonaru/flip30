@@ -72,8 +72,9 @@ function player.draw()
   local bob = math.sin(player.bob) * 1.6
 
   -- Soft halo under the note (additive, does not tint the body)
+  local body = player.skin_color or theme.yellow
   love.graphics.setBlendMode("add")
-  love.graphics.setColor(theme.yellow[1], theme.yellow[2], theme.yellow[3], 0.16 + 0.1 * imp)
+  love.graphics.setColor(body[1], body[2], body[3], 0.16 + 0.1 * imp)
   love.graphics.circle("fill", cx, y + h / 2, 30 + 4 * imp)
   love.graphics.setBlendMode("alpha")
 
@@ -87,8 +88,8 @@ function player.draw()
   love.graphics.translate(0, bob / sy)
   love.graphics.translate(-cx, -cy)
 
-  -- Body (brand yellow)
-  love.graphics.setColor(theme.yellow[1], theme.yellow[2], theme.yellow[3], 1)
+  -- Body (cosmetic skin color, defaults to brand yellow)
+  love.graphics.setColor(body[1], body[2], body[3], 1)
   love.graphics.rectangle("fill", x, y, w, h, 6, 6)
 
   -- Inner highlight, sticky-note style
