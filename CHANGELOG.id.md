@@ -2,6 +2,24 @@
 
 Perubahan Flip30 didokumentasikan di sini. Bahasa Inggris adalah sumbernya; Bahasa Indonesia (file ini) adalah terjemahan yang selalu selaras.
 
+## v4.4.0
+
+Jaminan probabilitas, multiplier mode yang berfungsi, dan hantu yang benar-benar mengikuti.
+
+### Fitur baru
+
+- **Preset HUD berfungsi.** COMPACT memadatkan chip skor, MINIMAL menyembunyikan chip combo.
+- **Ghost replay.** Rekaman menyimpan posisi player; run berikutnya dengan seed sama menggambar dirimu yang lalu sebagai hantu transparan.
+
+### Perbaikan bug
+
+- **Makanan tidak bisa kelaparan lagi.** Probabilitas spawn dibatasi agar makanan selalu bisa muncul, bahkan dengan HUJAN EMAS dan HUJAN MUSUH bersamaan.
+- **Multiplier skor mode berfungsi.** Blitz x1.5, Marathon x1.2, Zen x0.5, Chaos x2 dan Boss Rush x1.5 sekarang benar-benar mengalikan poin.
+- **Aturan kampanye tidak menumpuk.** Aturan paksa bab memakai aturan bawaan yang cocok, bukan menyisipkan duplikat tiap run.
+- **Run harian bisa diulang.** Pemilihan aturan sekarang memakai RNG seed bersama.
+- **Pitch musik dua aturan.** Pitch digabungkan dari kedua aturan aktif.
+- **Palet buta warna diterapkan.** Warna tema berubah di tempat, sehingga spawner ikut berubah.
+
 ## v4.3.0
 
 Pass penyempurnaan: preferensi yang benar-benar tersimpan, mod manager yang berfungsi, dan pengecekan build di CI.
