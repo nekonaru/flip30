@@ -49,7 +49,7 @@ function love.load(arg)
   game.load()
 
   if screenshot_path and screenshot_frames > 0 then
-    game.startRun() -- autoplay so artwork shows real gameplay
+    game.startRunNow() -- autoplay instantly so artwork shows real gameplay
   end
 
   if force_rule then

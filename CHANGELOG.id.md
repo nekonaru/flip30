@@ -2,6 +2,23 @@
 
 Perubahan Flip30 didokumentasikan di sini. Bahasa Inggris adalah sumbernya; Bahasa Indonesia (file ini) adalah terjemahan yang selalu selaras.
 
+## v4.5.0
+
+Perbaikan rule paksa, crafting kondisional, riwayat aturan persisten, magnet untuk emas, dan smoke test runtime di CI.
+
+### Fitur baru
+
+- **Crafting kondisional.** Aturan buatan sekarang mengevaluasi kondisinya tiap frame (selalu, nyawa sedikit, combo tinggi, menit akhir) dan otomatis apply atau revert.
+- **Riwayat aturan persisten.** Setiap aturan yang pernah kamu lihat disimpan di profil (flag `r_`), sehingga pencapaian ARSIPARIS bisa dicapai lintas run.
+- **Smoke runtime CI.** CI sekarang memasang LÖVE dan menjalankan game headless 300 frame di bawah Xvfb.
+
+### Perbaikan bug
+
+- **Rule paksa di mode test.** `--force-rule` terhapus oleh start run yang tertunda transisi. Mode screenshot sekarang mulai instan.
+- **Klik loop musik.** Loop prosedural sekarang memudar di tepi dan aman dari kegagalan perangkat audio.
+- **Magnet menarik emas dan item**, bukan hanya makanan hijau.
+- **Dokumen modding** sekarang mencantumkan semua field `ctx` yang benar-benar diberikan ke aturan.
+
 ## v4.4.0
 
 Jaminan probabilitas, multiplier mode yang berfungsi, dan hantu yang benar-benar mengikuti.

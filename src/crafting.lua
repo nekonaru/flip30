@@ -4,10 +4,34 @@
 local crafting = {}
 
 crafting.conditions = {
-  { id = "always", name = "SELALU" },
-  { id = "low_life", name = "NYAWA SEDIKIT" },
-  { id = "high_combo", name = "COMBO TINGGI" },
-  { id = "late", name = "MENIT AKHIR" },
+  {
+    id = "always",
+    name = "SELALU",
+    check = function(ctx)
+      return true
+    end,
+  },
+  {
+    id = "low_life",
+    name = "NYAWA SEDIKIT",
+    check = function(ctx)
+      return ctx.game ~= nil and (ctx.game.lives or 3) <= 1
+    end,
+  },
+  {
+    id = "high_combo",
+    name = "COMBO TINGGI",
+    check = function(ctx)
+      return ctx.game ~= nil and (ctx.game.combo or 0) >= 8
+    end,
+  },
+  {
+    id = "late",
+    name = "MENIT AKHIR",
+    check = function(ctx)
+      return (ctx.world.elapsed or 0) >= 120
+    end,
+  },
 }
 
 crafting.effects = {
@@ -65,24 +89,48 @@ crafting.effects = {
 
 function crafting.compile(condition_id, effect_id)
   local effect = nil
+  local condition = nil
   for _, e in ipairs(crafting.effects) do
     if e.id == effect_id then
       effect = e
       break
     end
   end
-  if not effect then
+  for _, c in ipairs(crafting.conditions) do
+    if c.id == condition_id then
+      condition = c
+      break
+    end
+  end
+  if not effect or not condition then
     return nil
+  end
+  local applied = false
+  local function sync(ctx)
+    local want = condition.check(ctx)
+    if want and not applied then
+      effect.apply(ctx.world)
+      applied = true
+    elseif not want and applied then
+      effect.revert(ctx.world)
+      applied = false
+    end
   end
   return {
     name = "BUATAN",
     tags = { "craft" },
-    hint = "Aturan buatan",
+    hint = "Aturan buatan: " .. condition.name,
     apply = function(ctx)
-      effect.apply(ctx.world)
+      sync(ctx)
+    end,
+    update = function(ctx, dt)
+      sync(ctx)
     end,
     revert = function(ctx)
-      effect.revert(ctx.world)
+      if applied then
+        effect.revert(ctx.world)
+        applied = false
+      end
     end,
   }
 end

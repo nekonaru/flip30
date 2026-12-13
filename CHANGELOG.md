@@ -2,6 +2,23 @@
 
 Changes to Flip30 are documented here. English is the source; Indonesian ([CHANGELOG.id.md](CHANGELOG.id.md)) is a faithful translation kept in sync.
 
+## v4.5.0
+
+A forced-rule fix, conditional crafting, persistent rule history, magnet for gold, and a CI runtime smoke test.
+
+### New features
+
+- **Conditional crafting.** Crafted rules now evaluate their condition every frame (always, low lives, high combo, late game) and apply or revert automatically.
+- **Persistent rule history.** Every rule you have ever seen is remembered in your profile (`r_` flags), so the ARSIPARIS achievement is reachable across runs.
+- **CI runtime smoke.** CI now installs LÖVE and runs the game headless for 300 frames under Xvfb.
+
+### Bug fixes
+
+- **Forced rules in test mode.** `--force-rule` was wiped by the transition-delayed run start. Screenshot mode now starts instantly.
+- **Music loop clicks.** The procedural loop now fades its edges and guards audio device failures.
+- **Magnet attracts gold and pickups**, not only green food.
+- **Modding docs** now list every `ctx` field actually passed to rules.
+
 ## v4.4.0
 
 Probability guarantees, working mode multipliers, and a ghost that actually follows you.
