@@ -403,6 +403,30 @@ local crafting = require("src.crafting")
 local custom = crafting.compile("always", "double")
 check(custom and custom.name == "BUATAN", "craft rule")
 
+local conditional = crafting.compile("low_life", "double")
+local fake_world = require("src.world")
+local fake_ctx = { world = fake_world, game = { lives = 3, combo = 0 } }
+fake_world.reset()
+conditional.apply(fake_ctx)
+check(fake_world.score_mul == 1, "craft condition idle at full lives")
+fake_ctx.game.lives = 1
+conditional.update(fake_ctx, 0)
+check(fake_world.score_mul == 2, "craft condition applies at low lives")
+fake_ctx.game.lives = 3
+conditional.update(fake_ctx, 0)
+check(fake_world.score_mul == 1, "craft condition reverts at full lives")
+conditional.revert(fake_ctx)
+check(crafting.compile("always", "nope") == nil, "craft rejects bad effect")
+check(crafting.compile("nope", "double") == nil, "craft rejects bad condition")
+
+local seen_profile = progression.new()
+seen_profile.seen_rules["SEMUA 2X CEPAT"] = true
+seen_profile.seen_rules["HANTU"] = true
+local seen_text = progression.serialize(seen_profile)
+local seen_round = progression.parse(seen_text)
+check(seen_round.seen_rules["SEMUA 2X CEPAT"] == true, "seen rules roundtrip")
+check(seen_round.seen_rules["HANTU"] == true, "seen rules second entry")
+
 local leaderboard = require("src.leaderboard")
 local board = leaderboard.parse("01/01/2026\n100\n50")
 check(board.scores[1] == 100 and board.scores[2] == 50, "leaderboard parse")

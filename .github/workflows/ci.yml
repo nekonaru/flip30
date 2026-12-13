@@ -58,3 +58,22 @@ jobs:
           test -f dist/flip30-0.0.0-ci.love
           unzip -l dist/flip30-0.0.0-ci.love | grep -q "main.lua"
           unzip -l dist/flip30-0.0.0-ci.love | grep -q "src/game.lua"
+
+  smoke:
+    name: Runtime smoke (LÖVE)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install LÖVE and Xvfb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y love xvfb
+
+      - name: Run the game headless for 300 frames
+        env:
+          SDL_AUDIODRIVER: dummy
+        run: |
+          xvfb-run -a love . --screenshot smoke.png --frames 300
+          test -f smoke.png

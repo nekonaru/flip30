@@ -103,7 +103,7 @@
 
 | Fitur | Deskripsi |
 | --- | --- |
-| **Test headless** | 430 assertion berjalan di bawah LuaJIT di CI |
+| **Test headless** | 437 assertion berjalan di bawah LuaJIT di CI |
 | **Kode terformat** | StyLua diwajibkan secara lokal dan di CI |
 | **Mode artwork** | Capture `--screenshot` deterministik yang dipakai di README ini |
 | **Overlay debug** | `love . --debug` menampilkan FPS, objek, canvas switch; tekan I untuk toggle |
@@ -351,7 +351,7 @@ stylua --check .
 
 | Check | Requirement |
 | --- | --- |
-| `luajit tests/headless_tests.lua` | Semua 430 assertion lolos |
+| `luajit tests/headless_tests.lua` | Semua 437 assertion lolos |
 | `stylua --check .` | Tidak ada output (tidak ada diff) |
 
 Formatting dikonfigurasi di `stylua.toml`.

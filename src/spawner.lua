@@ -105,7 +105,7 @@ function spawner.update(dt)
     local obj = spawner.objects[i]
     local type = obj.kind == spawner.ENEMY and enemies.get(obj.variant) or nil
     local speed_mul = type and type.speed_mul * (world.enemy_speed_mul or 1) or 1
-    if obj.kind == spawner.FOOD and world.magnet then
+    if obj.kind ~= spawner.ENEMY and world.magnet then
       local dx = player_ref and (player_ref.x + player_ref.w / 2 - obj.x) or 0
       local dy = player_ref and (player_ref.y + player_ref.h / 2 - obj.y) or 0
       local d = math.max(1, math.sqrt(dx * dx + dy * dy))

@@ -116,7 +116,7 @@ local COLOR_ORANGE = theme.orange
 function game.load()
   ui.load()
   music.load()
-  ui.version = "4.4.0"
+  ui.version = "4.5.0"
   mixer.ensure(game.settings)
   game.highscore = storage.load()
   game.best_combo_ever = storage.loadBestCombo()
@@ -242,8 +242,8 @@ function game.setMute(muted)
   music.muted = muted
 end
 
-function game.startRun(mode_id)
-  transition.start(function()
+local function start_run_now(mode_id)
+  do
     local mode = modes.get(mode_id or game.mode.id)
     if mode_id == "campaign" then
       local ch = campaign.get(game.chapter)
@@ -325,12 +325,22 @@ function game.startRun(mode_id)
     ui.screen = nil
     game.state = "playing"
     recap.begin(game.recap)
+  end
+end
+
+function game.startRun(mode_id)
+  transition.start(function()
+    start_run_now(mode_id)
   end)
 end
 
+-- Instant start for the deterministic screenshot and test modes.
+-- The transition callback would otherwise reset a just-forced rule.
+game.startRunNow = start_run_now
+
 local function run_summary()
   local seen = 0
-  for _ in pairs(game.rules_seen or {}) do
+  for _ in pairs(game.profile.seen_rules or {}) do
     seen = seen + 1
   end
   return {
@@ -417,6 +427,9 @@ function game.gameOver()
   end
   local xp = math.floor((game.score + game.food_count * 2) * (world.xp_mul or 1))
   progression.add_xp(game.profile, xp)
+  for name in pairs(game.rules_seen or {}) do
+    game.profile.seen_rules[name] = true
+  end
   game.profile.coins = game.profile.coins + math.floor(game.score / 10 * (world.coin_mul or 1))
   game.profile.total_runs = game.profile.total_runs + 1
   game.profile.best_score = math.max(game.profile.best_score or 0, game.score)

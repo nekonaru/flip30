@@ -31,12 +31,6 @@ local pitches = {
   default = 1.0,
 }
 
-local function note_gain(phase)
-  -- Smooth envelope: rises fast, decays slowly, zero at the very end
-  local s = math.min(1, phase / 0.08) * math.min(1, (1 - phase) / 0.12 + 0.4)
-  return s
-end
-
 local function band(freq, speed)
   local a = 1.0 / (1.0 + freq / 24)
   return math.sin(freq * speed) + a * math.sin(freq * 0.99 * speed) + math.sin(freq * 0.5 * speed)
@@ -45,6 +39,7 @@ end
 local function generate_loop(pitch)
   local n = math.floor(CHANNEL_RATE * LOOP_SECONDS)
   local sd = love.sound.newSoundData(n, CHANNEL_RATE, 16, 1)
+  local samples = {}
   for i = 0, n - 1 do
     local t = i / CHANNEL_RATE
     local phase = (i % math.floor(CHANNEL_RATE * LOOP_SECONDS)) / CHANNEL_RATE
@@ -59,9 +54,17 @@ local function generate_loop(pitch)
       sample = kick * (bass + pad)
     end
     sample = sample + bass * 0.2 + pad * 0.3
-    -- anti-click fades near the loop boundary
-    local g = note_gain(phase / LOOP_SECONDS)
-    sd:setSample(i, sample * 0.22 * g)
+    samples[i] = sample * 0.22
+  end
+  -- 50 ms edge fades so the loop boundary never clicks
+  local fade = math.floor(CHANNEL_RATE * 0.05)
+  for i = 0, fade - 1 do
+    local g = i / fade
+    samples[i] = samples[i] * g
+    samples[n - 1 - i] = samples[n - 1 - i] * g
+  end
+  for i = 0, n - 1 do
+    sd:setSample(i, samples[i])
   end
   return sd
 end
@@ -104,7 +107,13 @@ function music.play(ctx)
     return
   end
   if not music._src then
-    music._src = love.audio.newSource(music._base, "stream")
+    local ok, src = pcall(love.audio.newSource, music._base, "stream")
+    if not ok or not src then
+      print("[music] audio device unavailable, continuing silent")
+      music._base = nil
+      return
+    end
+    music._src = src
     music._src:setLooping(true)
     music._src:setVolume(0.18)
   end

@@ -25,6 +25,7 @@ function progression.new()
     t[k] = v
   end
   t.achievements = {}
+  t.seen_rules = {}
   return t
 end
 
@@ -41,6 +42,14 @@ local function parse(raw)
         t[key] = n
       end
     end
+    local id = line:match("^a_([%w_]+)=1$")
+    if id then
+      t.achievements[id] = true
+    end
+    local seen = line:match("^r_([%w_]+)=1$")
+    if seen then
+      t.seen_rules[seen:gsub("_", " ")] = true
+    end
   end
   return t
 end
@@ -54,6 +63,9 @@ local function serialize(t)
   end
   for id in pairs(t.achievements or {}) do
     table.insert(lines, "a_" .. id .. "=1")
+  end
+  for name in pairs(t.seen_rules or {}) do
+    table.insert(lines, "r_" .. name:gsub(" ", "_") .. "=1")
   end
   table.sort(lines)
   return table.concat(lines, "\n")
@@ -78,6 +90,10 @@ function progression.load(slot)
     local id = line:match("^a_([%w_]+)=1$")
     if id then
       t.achievements[id] = true
+    end
+    local seen = line:match("^r_([%w_]+)=1$")
+    if seen then
+      t.seen_rules[seen:gsub("_", " ")] = true
     end
   end
   return t

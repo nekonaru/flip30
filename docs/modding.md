@@ -35,11 +35,14 @@ return {
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `ctx.player` | table | `x`, `y`, `w`, `h`, `speed`, `dir`, `always_move`, `last_dir`. Mutate behavior fields (`dir`, `always_move`), not geometry. |
-| `ctx.world` | table | `fall_speed`, `fall_speed_growth`, `spawn_interval`, `speed_mul`, `gravity`, `fall_direction`, `enemy_gives_points`, `enemy_points`, `enemy_escape_penalty`, `enemy_life_damage`, `swap_colors`, `darkness`, `elapsed`. All numbers/booleans, so snapshot and restore whatever you touch. |
-| `ctx.spawner` | table | Spawn table: `objects` (array), `timer`, `FOOD`, `ENEMY`. |
-| `ctx.ui` | table | `ui.showBanner(text)`, `ui.addPopup(x, y, text, color)`. |
-| `ctx.sfx` | table or nil | `sfx.play("catch" \| "hit" \| "swap" \| "gameover" \| "record" \| "select")`. |
+| `ctx.player` | table | `x`, `y`, `w`, `h`, `speed`, `dir`, `always_move`, `last_dir`. Mutate behavior fields (`dir`, `always_move`), not geometry. Wrap movement is controlled by `ctx.world.wrap`. |
+| `ctx.world` | table | `fall_speed`, `fall_speed_growth`, `spawn_interval`, `speed_mul`, `gravity`, `fall_direction`, `enemy_gives_points`, `enemy_points`, `enemy_escape_penalty`, `enemy_life_damage`, `swap_colors`, `darkness`, `alpha`, `wrap`, `gold_mul`, `enemy_chance_mul`, `pickup_mul`, `freeze_timer`, `combo_step`, `score_per_sec`, `no_penalty`, `enemy_speed_mul`, `magnet`, `time_bonus`, `xp_mul`, `coin_mul`, `revive`, `elapsed`. All numbers/booleans, so snapshot and restore whatever you touch. |
+| `ctx.spawner` | table | Spawn table: `objects` (array of `{kind, x, y, size, variant, hp, pickup}`), `timer`, `FOOD`, `ENEMY`, `GOLD`, `PICKUP`. |
+| `ctx.ui` | table | `ui.showBanner(text, hint)`, `ui.addPopup(x, y, text, color)`. |
+| `ctx.sfx` | table | `sfx.play("catch" \| "hit" \| "swap" \| "gameover" \| "record" \| "select", pitch?)`. |
+| `ctx.rulemanager` | table | Rule manager: `active`, `timer`, `rule_duration`, `activeName()`. Changing `rule_duration` must be restored in `revert`. |
+| `ctx.music` | table | Procedural music: `play(ctx)`, `stop()`. Pitch follows the active rules. |
+| `ctx.game` | table | Run state: `score`, `lives`, `combo`, `run_time`. Read mostly; avoid writing score directly. |
 
 ## The golden rule: revert perfectly
 
